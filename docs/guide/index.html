@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teensy Panel user guide</title>
+<style>
+* { box-sizing: border-box }
+html { color: #161918; font: 100%/1.58 "Helvetica Neue", Helvetica, Arial, sans-serif; scroll-padding-top: 1rem }
+body { margin: auto; max-width: 1200px; padding: 0 clamp(1rem,4vw,3rem) 4rem; overflow-wrap: anywhere }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.3rem 0; border-bottom: 1px solid #ced2d0 }
+header strong { font-size: 1.2rem; letter-spacing: -.035em }
+a { color: #164e48; text-underline-offset: .2em }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid #164e48; outline-offset: 3px }
+nav { font-size: .93rem; padding: 2rem 0 }
+nav ul { padding: 0; list-style: none; margin-bottom: 0 }
+nav a { display: block; padding: .33rem 0 }
+main { min-width: 0 }
+h1,h2,h3 { line-height: 1.14; text-wrap: balance }
+h1,h2 { letter-spacing: -.04em }
+h1 { font-size: clamp(2.25rem,5vw,3.4rem); margin: 0 }
+h1+p { font-size: 1.2rem; color: #404a46 }
+h2 { font-size: 2rem; margin: 3rem 0 1rem; border-top: 2px solid #164e48; padding-top: 1.25rem }
+h3 { margin: 2rem 0 .6rem; font-size: 1.35rem }
+li+li { margin-top: .45rem }
+img { display: block; width: 100%; margin: 1.6rem auto; border: 1px solid #ced2d0; cursor: zoom-in }
+img[src$="manual.png"] { max-width: 366px }
+table { border-collapse: collapse; width: 100%; font-size: .95rem }
+th,td { text-align: left; vertical-align: top; border-bottom: 1px solid #ced2d0; padding: .75rem .55rem }
+th { background: #edf4f1 }
+td:first-child { width: 30% }
+code { font-size: .92em; color: #164e48 }
+@media(min-width: 930px) {
+  .layout { display: grid; grid-template-columns: 15rem 1fr; gap: 3rem; padding-top: 3rem }
+  nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; padding: .5rem 0 }
+}
+@media(max-width: 600px) {
+  table,tbody,tr,td { display: block }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  td,td:first-child { padding: .25rem 0; width: 100%; border: 0 }
+  td:first-child { font-weight: 600 }
+  tr { border-bottom: 1px solid #ced2d0; padding: .6rem 0 }
+}
+@media print {
+  nav,header { display: none }
+  tr,img { break-inside: avoid }
+  h2,h3 { break-after: avoid }
+  img { max-height: 65vh; object-fit: contain }
+}
+</style>
+</head>
+<body>
+<header><strong>Teensy Panel</strong><a href="https://venkatkidambi.github.io/teensy-panel-releases/">Downloads</a></header>
+<div class="layout">
+<nav aria-label="Guide contents"><strong>In this guide</strong>
+<ul>
+<li><a href="#teensy-panel-user-guide" id="toc-teensy-panel-user-guide">Teensy Panel user guide</a>
+<ul>
+<li><a href="#install-and-connect" id="toc-install-and-connect">Install and connect</a></li>
+<li><a href="#bench-console" id="toc-bench-console">Bench console</a></li>
+<li><a href="#quasi-static-experiments" id="toc-quasi-static-experiments">Quasi-static experiments</a></li>
+<li><a href="#plan-zeiss-zen-acquisitions" id="toc-plan-zeiss-zen-acquisitions">Plan Zeiss ZEN acquisitions</a></li>
+<li><a href="#sinusoidal-experiments" id="toc-sinusoidal-experiments">Sinusoidal experiments</a></li>
+<li><a href="#review-and-save-results" id="toc-review-and-save-results">Review and save results</a></li>
+<li><a href="#stop-and-recover" id="toc-stop-and-recover">Stop and recover</a></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">Troubleshooting</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<h1 id="teensy-panel-user-guide">Teensy Panel user guide</h1>
+<p>Use Teensy Panel to move a Xeryon actuator, monitor force, control a wired plunger and record experiments on a Teensy 4.1. The desktop app runs on Windows and macOS. The Teensy handles motion timing and recording.</p>
+<p><strong>First visit?</strong> <a href="#install-and-connect">Install the app</a>, then choose <strong>Preview demo</strong> to explore the controls without hardware. For a run, choose <a href="#quasi-static-experiments">Quasi-static</a> for steps and holds or <a href="#sinusoidal-experiments">Sinusoidal</a> for periodic motion.</p>
+<p><a href="images/console.png"><img src="images/console.png" alt="Demo status, four workspace tabs and separate encoder and target positions" /></a></p>
+<p><em>Select any screenshot to enlarge it. Console and setup screens use demo mode. Example settings illustrate the controls and do not establish safe travel or speed for your rig.</em></p>
+<h2 id="install-and-connect">Install and connect</h2>
+<p>Download a build from the <a href="https://venkatkidambi.github.io/teensy-panel-releases/">Teensy Panel releases site</a> or <a href="https://github.com/venkatkidambi/teensy-panel-releases/releases">GitHub Releases</a>. Choose Stable for regular use when available. Nightly contains development changes. The channels install separately and update independently. Only one app can use a board at a time.</p>
+<table>
+<thead>
+<tr>
+<th>Computer</th>
+<th>Installer filename</th>
+<th>Installation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 10 or 11, x64</td>
+<td><code>x86_64-pc-windows-msvc-…setup.exe</code></td>
+<td>Run setup. WebView2 is included.</td>
+</tr>
+<tr>
+<td>Apple Silicon Mac, macOS 12+</td>
+<td><code>aarch64-apple-darwin-….dmg</code></td>
+<td>Open the disk image and drag the app to Applications.</td>
+</tr>
+<tr>
+<td>Intel Mac, macOS 12+</td>
+<td><code>x86_64-apple-darwin-….dmg</code></td>
+<td>Open the disk image and drag the app to Applications.</td>
+</tr>
+</tbody>
+</table>
+<p>On a Mac, <strong>About This Mac</strong> identifies the chip or processor. If the OS warns about an unsigned or unnotarized build, check the release source and your organization's software policy. Compare the installer's SHA-256 digest with its entry in <code>SHA256SUMS.txt</code> when supplied. The package includes calibration, matching firmware and a flasher. No development tools are required.</p>
+<h3 id="connect-an-equipped-rig">Connect an equipped rig</h3>
+<ol type="1">
+<li>Check the stage reference, available travel, load and controller limits. The panel does not automatically home the stage. Identify how to stop the rig independently if communication fails.</li>
+<li>Connect the Xeryon Actuator directly to the Teensy's USB2 host connection. Connect the Teensy's primary USB port (USB1) to the computer with a data cable. Close serial monitors, other panel instances and loaders.</li>
+<li>For a new board or incompatible firmware, follow <a href="#install-bundled-firmware">Install bundled firmware</a>. Otherwise open the app, leave demo mode with <strong>Exit demo</strong>, if needed, and click <strong>Refresh</strong>.</li>
+<li>Select the board's <strong>USB serial port</strong> and click <strong>Connect Teensy</strong>. Verify the Teensy is online. Check Xeryon and LPS status separately. Look for fresh encoder and force readings before a run.</li>
+<li>Open <strong>Bench console</strong>. Compare <strong>Encoder position</strong> with <strong>Target position</strong> and review <strong>Controller status</strong>. Resolve unexpected flags or stale readings before commanding motion.</li>
+</ol>
+<h3 id="install-bundled-firmware">Install bundled firmware</h3>
+<p><strong>Flashing resets the board.</strong> Save results and resolve any active experiment or pending transfer first. Leave demo mode. Connect only the Teensy 4.1 intended for programming.</p>
+<ol type="1">
+<li>Stop the rig and close other serial tools and Teensy loaders.</li>
+<li>Expand <strong>App &amp; firmware</strong> near the bottom of the window. Check the included firmware version and tick the confirmation after stopping the rig and saving data.</li>
+<li>Click <strong>Install bundled firmware</strong>. The app disconnects its serial session. Press the board's <strong>Program</strong> button when prompted.</li>
+<li>Keep USB connected until the app reports completion. Allow up to three minutes. Wait for restart, click <strong>Refresh</strong>, select the port and click <strong>Connect Teensy</strong>.</li>
+<li>Recheck the plunger limits and force baseline. Both reset on restart.</li>
+</ol>
+<p>For a desktop update, choose <strong>Check for app updates</strong>. If a version is available, save results, stop the rig, tick the confirmation and choose <strong>Install app update &amp; restart</strong>. The app stays on its channel. Updating the app leaves the board unchanged. Repeat the firmware procedure separately to install the matching build.</p>
+<h2 id="bench-console">Bench console</h2>
+<p>The live display updates at 10 Hz and shows the last 60 seconds. Experiment recording runs separately at 100 Hz. Compare the solid encoder trace with the dashed target to see how closely the measured position follows the command.</p>
+<p><a href="images/traces.png"><img src="images/traces.png" alt="Simulated encoder and target traces above the averaged and instantaneous LPS force traces" /></a></p>
+<h3 id="set-a-force-reference">Set a force reference</h3>
+<p>With the sensor at the intended reference load, wait for stable readings and click <strong>Zero force (tare)</strong>. The panel uses the fresh 16-sample average as the baseline. Open <strong>Raw sensor counts</strong> to inspect the underlying readings. Negative force indicates a reading below the baseline.</p>
+<p>Each accepted experiment start takes a new baseline <strong>before</strong> the predelay or initial approach. All cycles of a quasi-static run share it. Each frequency in a sweep starts a separate run. Set the desired reference conditions before starting, especially when the initial approach changes the load. Later manual taring leaves recorded data unchanged.</p>
+<h3 id="move-the-actuator-or-plunger">Move the actuator or plunger</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What to enter</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Xeryon movement</strong></td>
+<td>Positive relative travel in µm. Enter an integer speed in µm/s or leave it blank to use the controller setting.</td>
+<td><strong>Up (+)</strong> increases encoder position. <strong>Down (−)</strong> decreases it. Travel rounds to 0.078 µm per count. Verify the measured position after the move.</td>
+</tr>
+<tr>
+<td><strong>Plunger motor</strong></td>
+<td>Travel in µm and <strong>PWM drive</strong> from 1 to 255. PWM sets drive level. It does not specify a calibrated speed.</td>
+<td><strong>Up</strong> increases the potentiometer reading. Use <strong>Zero position</strong> only while stopped to reset the relative position reading.</td>
+</tr>
+<tr>
+<td><strong>Position limits</strong></td>
+<td>While stopped, set whole percentages with 0 ≤ minimum &lt; maximum ≤ 100 and click <strong>Apply limits</strong>.</td>
+<td>The plunger stops driving at a bound and permits travel back inward. Allow for coast. Limits survive serial reconnects and reset to 30–75% on reboot.</td>
+</tr>
+</tbody>
+</table>
+<p><a href="images/manual.png"><img src="images/manual.png" alt="Disabled demo movement controls with the plunger position limits expanded" /></a></p>
+<p>For manual movement use <strong>Stop Xeryon</strong> or <strong>Stop plunger</strong>. For an experiment use <strong>Abort experiment</strong>. Confirm motion has actually stopped. A USB stop request can fail if the actuator link is lost. <strong>Pause stream</strong> only pauses display updates.</p>
+<h2 id="quasi-static-experiments">Quasi-static experiments</h2>
+<p>Choose <strong>Quasi-static</strong> to move through a series of positions, holding at each one. Save previous results before starting. Check both the approach and the complete return path against the rig's available travel.</p>
+<ol type="1">
+<li>Set <strong>Start position</strong> in µm in the current encoder reference, or click <strong>Use current</strong> with fresh feedback. This is the position before step one.</li>
+<li>Enter <strong>Signed step</strong> (at least 0.078 µm in magnitude), <strong>Number of steps</strong>, positive <strong>Hold time</strong> in seconds and a positive integer <strong>Actuator speed</strong> in µm/s. A negative step moves toward lower positions.</li>
+<li>Set <strong>Initial predelay</strong> for a single wait before initial positioning. Set <strong>Experiment cycles</strong> to repeat the whole sequence. Between cycles the stage returns to the start and then observes <strong>Wait between cycles</strong>.</li>
+<li>Select <strong>Return to start after final cycle</strong> if required. Otherwise the final hold ends at the last step. There is no wait after the final cycle.</li>
+<li>Review <strong>Motion planner</strong>. Click <strong>Start experiment</strong> for immediate start, or use the <a href="#start-from-a-zen-image">ZEN file trigger</a>. Watch the status until transfer finishes.</li>
+</ol>
+<p><a href="images/steps.png"><img src="images/steps.png" alt="Two cycles of three positive steps with the final return selected and calculator timings applied" /></a></p>
+<p><strong>Worked example.</strong> Starting at 0 µm with a +1 µm step gives nominal holds at 1, 2 and 3 µm. Two cycles give six holds. With final return selected, the stage returns to 0 µm twice. Individual targets round to encoder counts. The planner shows estimates, and the initial approach may be omitted when fresh position is unavailable.</p>
+<p>Recording starts after initial positioning. Each hold begins after confirmed arrival. Recording continues through the inter-cycle wait. The controller can take longer than the preview because of setup, acceleration and settling. Aborting a run cancels the planned return.</p>
+<h2 id="plan-zeiss-zen-acquisitions">Plan Zeiss ZEN acquisitions</h2>
+<p>The quasi-static planner can estimate when a stack fits into a stationary period. You can use the planner independently of the file trigger. Enter the acquisition settings in ZEN yourself.</p>
+<h3 id="calculate-a-schedule">Calculate a schedule</h3>
+<ol type="1">
+<li>Set the motion geometry, speed and cycle count first. Expand <strong>Experiment calculator</strong> under <strong>Motion planner</strong>.</li>
+<li>Enter the measured <strong>Z-stack acquisition time</strong> and the minimum <strong>Buffer before and after each stack</strong>, both in seconds. Click <strong>Calculate timings</strong>.</li>
+<li>Review the suggested interval, count, first-stack delay, predelay, hold and cycle wait. Click <strong>Apply suggested timings</strong> to update the panel fields and overlay. This action leaves the experiment idle.</li>
+<li>Copy the interval, count and first-stack delay into the ZEN acquisition plan. Check the preview again after any change to travel, starting position or timing.</li>
+</ol>
+<p><a href="images/calculator.png"><img src="images/calculator.png" alt="Calculator suggesting eight acquisitions at 44-second intervals for 40-second stacks with a one-second minimum buffer" /></a></p>
+<p>For the example above, eight stacks cover one predelay, six holds and one wait between cycles. The final return adds no stack. The first stack occurs before experiment recording begins. The calculator uses whole-second suggestions and allows additional time for return travel and rounding.</p>
+<p><a href="images/planner.png"><img src="images/planner.png" alt="Motion planner with purple acquisition bands over the predelay, six holds and the wait between cycles" /></a></p>
+<p>To plan manually, check <strong>Show ZEN z-stack timing</strong>. The interval runs from one stack start to the next. A 40 s stack at a 44 s interval leaves 4 s between stacks. <strong>First-stack delay from START</strong> shifts the bands relative to acceptance of the experiment. Inspect the purple bands for overlap with movement. The overlay alone changes neither motion nor ZEN.</p>
+<h3 id="start-from-a-zen-image">Start from a ZEN image</h3>
+<p>In <strong>Quasi-static</strong> or <strong>Sinusoidal</strong>, enable <strong>Link to Zeiss ZEN</strong> and choose the exact image save folder with <strong>Browse…</strong>. Click <strong>Wait for ZEN image</strong> and wait for the panel to confirm it is watching. Then have ZEN create a uniquely named <code>.czi</code> file there.</p>
+<ul>
+<li>The app checks about every 100 ms. A new filename, including a rename into the folder, qualifies. The extension is case-insensitive. Existing names, edits to existing files and subfolders are ignored.</li>
+<li>Motion can begin while the image is still being written. File visibility, scheduling and serial traffic introduce latency. Verify timing experimentally if alignment matters.</li>
+<li>One trigger starts one run or the entire sweep. Keep the app open and connected. <strong>Abort experiment</strong>, a disconnect or a folder read error cancels the wait. Arm again for the next experiment.</li>
+</ul>
+<h2 id="sinusoidal-experiments">Sinusoidal experiments</h2>
+<p>Set <strong>Center position</strong>, <strong>Amplitude</strong>, <strong>Frequency</strong> and <strong>Number of cycles</strong>. Amplitude is center-to-peak, at least 0.078 µm. Check both extrema and the approach path. For example, a center of 0 µm and amplitude of 1 µm span −1 to +1 µm, a 2 µm peak-to-peak excursion.</p>
+<p>The stage approaches center minus amplitude and waits for arrival. The requested motion follows <code>x(t) = center − A cos(2πft)</code>. After the last cycle the controller requests a stop at the low endpoint. There is no return to center. Check actual tracking in the recorded position plot.</p>
+<table>
+<thead>
+<tr>
+<th>Control method</th>
+<th>How it drives the actuator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Displacement</strong></td>
+<td>Default. Sends successive position targets on the encoder grid.</td>
+</tr>
+<tr>
+<td><strong>Velocity</strong></td>
+<td>Commands speed and direction. Position error can accumulate.</td>
+</tr>
+<tr>
+<td><strong>Velocity + position correction</strong></td>
+<td>Adds a bounded correction from encoder feedback. Stale or invalid feedback can stop the run.</td>
+</tr>
+</tbody>
+</table>
+<p>Use these serial modes with the matching firmware. GPIO pulse control is unavailable. Frequency must be 0.1–10 Hz and peak speed <code>2π × amplitude (µm) × frequency (Hz)</code> must be at most 780 µm/s. Both velocity modes also require at least 1 µm/s peak speed. These software limits do not guarantee that a particular load will track the waveform.</p>
+<h3 id="run-a-frequency-sweep">Run a frequency sweep</h3>
+<p>Enable <strong>Frequency sweep</strong> and enter 1–100 frequencies separated by commas or spaces, with up to three decimal places. For example, <code>0.5, 1, 2</code> runs three experiments in that order. Check peak speed at each frequency. Center, amplitude, control method and cycle count stay fixed.</p>
+<p><a href="images/sweep.png"><img src="images/sweep.png" alt="Sinusoidal setup with the sweep frequency list and optional ZEN folder controls enabled" /></a></p>
+<p>Leave <strong>Link to Zeiss ZEN</strong> unchecked for <strong>Start experiment</strong>. With the link enabled as shown, choose a folder and use <strong>Wait for ZEN image</strong>. Keep the app connected. Each run downloads and releases the hardware before the next begins. An abort, fault or disconnect cancels the remaining frequencies.</p>
+<h2 id="review-and-save-results">Review and save results</h2>
+<p><strong>Save each run before closing the app or starting a new experiment.</strong> The first verified dataset of a new experiment replaces the previous results. Runs within a sweep stay together in memory.</p>
+<ol type="1">
+<li>Wait for the transfer to finish. Live telemetry pauses while the experiment owns the hardware. The panel verifies sample counts and a checksum before acknowledging the data.</li>
+<li>Open <strong>Experiment Data</strong>. For a sweep, select a <strong>Recorded run</strong>. Check the outcome, sample count and elapsed time. Expand <strong>Run details</strong> for the reason, missed samples, logging lateness and available timing diagnostics. A verified transfer can contain a partial or faulted run.</li>
+<li>Click <strong>Save CSV</strong>, choose a destination and confirm the saved path. Repeat for <strong>each</strong> sweep run, using distinct filenames. Keep the original CSV for its metadata.</li>
+<li>Use <strong>Save PNG</strong> beside a plot to export that figure. For sweep phase, choose milliseconds, degrees or radians before saving.</li>
+</ol>
+<p><a href="images/results.png"><img src="images/results.png" alt="Synthetic 2 Hz example with the run selector, CSV export and measured position points against the command" /></a></p>
+<p><em>Both results screenshots use synthetic signals rendered by the panel. They illustrate how to read the plots and do not measure rig performance.</em></p>
+<h3 id="interpret-the-plots">Interpret the plots</h3>
+<p><strong>Actuator position</strong> plots distinct encoder reports at the time the Teensy's USB host received them. The line shows the commanded trajectory. <strong>LPS force</strong> uses the recording time and the run's own baseline. A logged waveform excursion reports how far observed readings went beyond the rounded endpoints. Motion between readings can go unobserved.</p>
+<p><a href="images/phase.png"><img src="images/phase.png" alt="Synthetic sweep with the selected point ringed and phase and amplitude fits for that run" /></a></p>
+<p>For a sinusoid, <strong>Phase delays</strong> compares command to position, then position to force. Positive delay means the second signal lags. The sweep graph shows the second comparison. The ring marks the selected run. Signed delay wraps to half a period in either direction (±180°). At 2 Hz a 90° lag corresponds to 125 ms.</p>
+<p>The fits use the waveform portion only. A higher R² means closer agreement with a sinusoid. Too few samples, large gaps or a poor fit can leave a result unavailable. <strong>Amplitude accuracy</strong> divides fitted position amplitude by fitted command amplitude. A pure time delay alone does not reduce that ratio. Sampling, motion and transport all affect delay. The panel applies no controller clock or USB latency correction.</p>
+<h3 id="read-the-csv">Read the CSV</h3>
+<p>Use a CSV-aware reader. The first row contains <code>metadata</code> and a quoted JSON field with configuration, outcome, diagnostics and calibration. The <strong>second row</strong> contains column names. For a spreadsheet, import from row two and keep the metadata separately. A 100 Hz log can include repeated feedback values.</p>
+<table>
+<thead>
+<tr>
+<th>Columns</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>time_s</code>, <code>position_um</code>, <code>target_um</code></td>
+<td>Recording time in seconds, measured encoder position and target in µm.</td>
+</tr>
+<tr>
+<td><code>epos_counts</code>, <code>target_counts</code>, <code>stat</code></td>
+<td>Encoder and target counts, plus the controller status word. Multiply position counts by 0.078 for µm.</td>
+</tr>
+<tr>
+<td><code>pressure_raw</code>, <code>force_n</code>, <code>force_mn</code>, <code>force_extrapolated</code></td>
+<td>Raw LPS counts, force in N and mN, and whether counts fall outside the calibration range. Extrapolated values are retained.</td>
+</tr>
+<tr>
+<td><code>epos_age_ms</code>, <code>pressure_age_ms</code>, <code>stat_age_ms</code></td>
+<td>Age of each reading at the logged sample, in milliseconds.</td>
+</tr>
+<tr>
+<td><code>epos_generation</code>, <code>pressure_generation</code>, <code>epos_new</code>, <code>pressure_new</code></td>
+<td>Publication counters and flags. A flag of 1 marks the first row or a changed generation, even when the numeric value repeats.</td>
+</tr>
+<tr>
+<td><code>epos_host_receipt_s</code>, <code>epos_timestamp_source</code></td>
+<td>Recording time minus encoder age in seconds, and the source label <code>host_receipt_ms</code>. A receipt before recording can have a negative time.</td>
+</tr>
+<tr>
+<td><code>controller_ticks</code>, <code>controller_age_ms</code>, <code>controller_host_receipt_s</code></td>
+<td>Independent controller TIME report in 0.1 ms ticks, its age and its receipt time when available.</td>
+</tr>
+<tr>
+<td><code>epos_controller_time_s</code></td>
+<td>Intentionally empty because the relationship between TIME and encoder acquisition is unverified.</td>
+</tr>
+</tbody>
+</table>
+<p>For tared runs, force in newtons equals the calibration slope times <code>(pressure_raw − force_tare_raw)</code>. Older datasets without a baseline use slope times raw counts plus intercept. Use the calibration stored in the file when reprocessing it.</p>
+<h2 id="stop-and-recover">Stop and recover</h2>
+<p><strong>Do not rely on disconnecting the PC to stop motion.</strong> Use <strong>Abort experiment</strong> during a run. Check the rig and the acknowledgement. If the command was not acknowledged, motion may continue. Follow the rig's independent stop procedure if needed. Reconnect and retry the abort if the run is still active.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Expected behavior and next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC link lost during quasi-static motion</td>
+<td>The Teensy can continue autonomously until completion or until its remaining buffer fills. Reconnect promptly in the same running app.</td>
+</tr>
+<tr>
+<td>PC USB disconnect during sinusoidal motion</td>
+<td>Firmware requests a stop and retains partial data. A stalled app alone does not guarantee a USB disconnect.</td>
+</tr>
+<tr>
+<td>Actuator USB link lost</td>
+<td>Motion faults and the board retains available data. USB stop delivery is uncertain. Verify the physical state before restoring the link.</td>
+</tr>
+<tr>
+<td>Abort or fault</td>
+<td>No automatic return to the starting position. Wait for retained samples to transfer, inspect the outcome and save the partial run.</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the Teensy powered and the same app process open during recovery when safe. Reconnect to the primary port. The panel checks for an active run or retained data before returning to normal controls. Batches already acknowledged may exist only in desktop memory. Restarting the app, rebooting the board or flashing firmware can prevent recovery.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No ports or connection fails</td>
+<td>Exit demo, use a USB data cable on the primary port, close other serial clients and click <strong>Refresh</strong>. Confirm the chosen board and firmware.</td>
+</tr>
+<tr>
+<td>Teensy online, actuator offline</td>
+<td>Inspect the separate USB2 host connection and controller status. With motion stopped, reconnect the actuator if enumeration failed.</td>
+</tr>
+<tr>
+<td><strong>Zero force (tare)</strong> unavailable</td>
+<td>Wait for valid, fresh LPS readings and any pending request or experiment to finish. Resume the display stream. Check the sensor status and error count.</td>
+</tr>
+<tr>
+<td>Start disabled</td>
+<td>Read the reason beside the button. Exit demo, connect, resolve any previous transfer and check firmware compatibility. For <strong>Use current</strong>, wait for fresh position feedback.</td>
+</tr>
+<tr>
+<td>Start rejected</td>
+<td>Check units, nonzero step or amplitude, positive counts, integer speed for steps, total duration and peak speed at every sweep frequency. Read the reported error before retrying.</td>
+</tr>
+<tr>
+<td>ZEN wait never starts motion</td>
+<td>Verify the watched folder and access permissions. After arming, use a new filename directly in that folder. Check for a cancelled wait before retrying.</td>
+</tr>
+<tr>
+<td>No CSV or plot export</td>
+<td>Wait for the run or sweep and transfer to finish. Select a retained run and a writable destination. A cancelled save leaves the dataset in memory.</td>
+</tr>
+<tr>
+<td>Update controls disabled</td>
+<td>Exit demo and resolve active or interrupted runs. Check the preparation box for installation. Development builds may lack a bundled flasher or updater.</td>
+</tr>
+</tbody>
+</table>
+<p>For connection problems, expand <strong>Connection diagnostics</strong> on <strong>Bench console</strong>. Use <strong>Ping</strong> for round-trip time and <strong>Read snapshot</strong> for a single update while idle. Check the <strong>Activity log</strong> (last 100 events). Record the app channel and version, operating system, exact message, selected mode and run settings when reporting a problem. Preserve the original CSV if available.</p>
+<p><a href="#teensy-panel-user-guide">Back to top</a> · <a href="README.md">Markdown source</a></p>
+</main>
+</div>
+</body>
+</html>

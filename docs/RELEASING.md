@@ -1,5 +1,28 @@
 # Windows and macOS releases
 
+## Update the public user guide
+
+Edit [the Markdown guide](guide/README.md) and review the screenshots against
+the build being released. The Console and configuration images use Preview
+demo. The two results images use synthetic data in the app's plotting UI.
+Keep those disclosures with the screenshots. Check for personal information
+before including captures in a public release.
+
+From the source repository root, render with Pandoc 3 (tested with 3.8.1).
+
+```sh
+pandoc docs/guide/README.md --from=gfm --to=html5 --template=docs/guide-template.html --toc --toc-depth=2 --wrap=none -o docs/guide/index.html
+```
+
+Review the HTML and commit it alongside its Markdown and images. Copy only
+`docs/guide/` to the same path in `teensy-panel-releases`. Preserve the
+release site's top-level `docs/index.html` and its `./guide/` link. Check the
+page and enlarged screenshots at `/guide/` in the site's local HTTP preview.
+The Pages workflow serves the rendered HTML directly. No Pandoc installation
+is required on the release site.
+
+## Installer contents
+
 Users install a prebuilt app; they do not install Rust, Node, ARM GNU, Arduino,
 Homebrew, or MSYS2. Windows x64 gets an NSIS setup EXE with the offline WebView2
 installer. Macs get separate Apple Silicon and Intel DMGs (macOS 12 or later).

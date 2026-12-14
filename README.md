@@ -6,6 +6,9 @@ Rust `#![no_std]` / `#![no_main]` with fixed buffers and TinyUSB C FFI; it uses
 no allocator, Arduino runtime, or RTOS. The desktop uses Vite and vanilla
 JavaScript/HTML/CSS with native Rust serial access.
 
+For installation, experiments, ZEN timing, data export and recovery, see the
+[illustrated Teensy Panel user guide](docs/guide/README.md).
+
 ## Structure
 
 - `src/`: firmware application, experiment engine, safety, acquisition, and protocol.
