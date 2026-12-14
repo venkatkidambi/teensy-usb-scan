@@ -129,7 +129,7 @@ are not saved to controller flash. The existing 60-second move deadline also
 applies to slow moves.
 
 `xeryon_ack` means a whole command was queued into the nonblocking USB2 transmit
-buffer; it is not an acknowledgement from the XD-C. `target` is encoder counts.
+buffer; it is not an acknowledgement from the Xeryon Actuator. `target` is encoder counts.
 Snapshots add `xeryon_motion: {state, target}`; target is counts or null.
 States: 0 idle, 1 awaiting target/reached feedback, 2 target reached,
 3 Stop requested, 4 move interrupted. Reached requires fresh matching DPOS

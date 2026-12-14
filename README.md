@@ -108,7 +108,7 @@ configuration. Release apps embed their assets and need no Node or server.
 the source UI. Windows `dev.cmd` additionally installs npm dependencies and
 **flashes the firmware** before opening the development app.
 
-Select the primary Teensy port, click **Connect Teensy**, and attach the XD-C to
+Select the primary Teensy port, click **Connect Teensy**, and attach the Xeryon Actuator to
 the separate USB2 host header. Only one app/terminal can own the serial port.
 **Preview demo** supplies simulated readings without opening hardware.
 
@@ -161,7 +161,7 @@ the separate USB2 host header. Only one app/terminal can own the serial port.
 Serial sine setup sends STOP, disables GPIO with `GPIO=0`, and verifies a fresh
 readback before moving. It also verifies the approach speed and TOU2 budget.
 No settings are saved to controller flash, and controller gains are unchanged.
-The [XD-C command reference](https://xeryon.com/download-files/Xeryon%20XD-C%20manual%20v3.0.pdf)
+The [Xeryon Actuator command reference](https://xeryon.com/download-files/Xeryon%20XD-C%20manual%20v3.0.pdf)
 defines SSPD as both scan speed and the speed towards a DPOS target.
 
 - **Displacement:** streams encoder-rounded DPOS targets, with SSPD following
@@ -271,7 +271,7 @@ read error cancels the wait. Keep the app open and connected while waiting.
 ## Hardware and diagnostics
 
 USB1 is a Rust CDC device; USB2 uses TinyUSB `OPT_OS_NONE`, one directly attached
-CDC ACM XD-C (`04d8:ef4a`), 115200 8-N-1. SysTick supplies the wrapping 1 ms clock;
+CDC ACM Xeryon Actuator (`04d8:ef4a`), 115200 8-N-1. SysTick supplies the wrapping 1 ms clock;
 foreground work services pressure, USB, motion, and acquisition without blocking.
 USB2 control-transfer timeout support is limited; failed enumeration may require
 unplugging/reconnecting. No homing or saved controller settings change automatically.

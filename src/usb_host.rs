@@ -71,7 +71,7 @@ pub fn move_xeryon(up: bool, nm: u32, speed: Option<u32>, now: u32) -> Result<i3
         }
     }
     if speed.is_some() {
-        // Flush SSPD and DPOS as separate USB transfers. The XD-C processes
+        // Flush SSPD and DPOS as separate USB transfers. The Xeryon Actuator processes
         // each line on newline, and the working DPOS-only path uses one packet.
         let split = bytes
             .iter()
@@ -508,7 +508,7 @@ extern "C" fn scanner_device(
     protocol: u8,
     mounted: bool,
 ) {
-    // Confirmed descriptor identity of the user's XD-C. Other CDC devices
+    // Confirmed descriptor identity of the user's Xeryon Actuator. Other CDC devices
     // retain escaped raw logging instead of receiving Xeryon interpretations.
     XD_C.store(vid == 0x04d8 && pid == 0xef4a, Ordering::Relaxed);
     cortex_m::interrupt::free(|cs| {

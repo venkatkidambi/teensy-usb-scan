@@ -25,14 +25,14 @@ pub const SCRIPT: &str = r#"
     if(!rejected)throw Error('Missing serial port was accepted');
     document.querySelector('#demo').click();
     await new Promise(r=>setTimeout(r,300));
-    if(!document.querySelector('#connection').textContent.includes('Demo'))throw Error('Demo UI did not start');
+    if(!document.querySelector('#board-state').textContent.includes('Demo'))throw Error('Demo UI did not start');
     if(!document.querySelector('#flags').textContent.includes('Motor on'))throw Error('Status flags did not render');
     if(document.querySelector('#epos').textContent==='—')throw Error('Telemetry did not render');
     for(const id of ['plunger-up','plunger-down','plunger-zero','plunger-stop'])if(!document.getElementById(id).disabled)throw Error('Demo enabled physical plunger controls');
     if(document.querySelector('#pressure-raw').textContent==='—')throw Error('Pressure demo did not render');
     for(const mode of ['quasi_static','sinusoidal','dashboard']) {
       document.getElementById(`tab-${mode}`).click();
-      if(document.getElementById(`tab-${mode}`).getAttribute('aria-selected')!=='true')throw Error('Mode tab failed');
+      if(document.getElementById(`tab-${mode}`).getAttribute('aria-current')!=='page')throw Error('Mode tab failed');
       if(mode!=='dashboard'&&!document.getElementById('experiment-start-button').disabled)throw Error('Demo enabled experiment START');
       if(mode!=='dashboard'){
         let mutations=0;

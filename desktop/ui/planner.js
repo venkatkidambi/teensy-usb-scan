@@ -161,7 +161,7 @@ export function drawPlan(canvas,plan,overlay=null) {
       ctx.fillStyle='#8e55a4';ctx.fillRect(x(band.start),top,width,4);
     }
   }
-  ctx.font='11px system-ui';ctx.lineWidth=1;
+  ctx.font='11px "Helvetica Neue", Helvetica, Arial, sans-serif';ctx.lineWidth=1;
   for(let i=0;i<=4;i++){
     const value=low+(high-low)*i/4;
     ctx.strokeStyle='#e0e3e0';ctx.beginPath();ctx.moveTo(left,y(value));ctx.lineTo(right,y(value));ctx.stroke();
@@ -170,7 +170,7 @@ export function drawPlan(canvas,plan,overlay=null) {
   }
   ctx.fillText('Time from START (s)',(left+right)/2,rect.height-5);
   ctx.save();ctx.translate(14,(top+bottom)/2);ctx.rotate(-Math.PI/2);ctx.fillText('Position (µm)',0,0);ctx.restore();
-  const colors={predelay:'#a87332',approach:'#919b96',step:'#32684d',hold:'#32684d',return:'#567ba5','cycle-wait':'#ad6550'};
+  const colors={predelay:'#86591f',approach:'#68736e',step:'#32684d',hold:'#32684d',return:'#42678e','cycle-wait':'#94513e'};
   ctx.lineWidth=2;
   for(const s of plan.segments){ctx.strokeStyle=colors[s.kind];ctx.beginPath();ctx.moveTo(x(s.start),y(s.from));ctx.lineTo(x(s.end),y(s.to));ctx.stroke();}
 }

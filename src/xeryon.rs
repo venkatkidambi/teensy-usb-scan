@@ -1,8 +1,8 @@
-//! XD-C ASCII feedback, manual v3.1 section 4.3 (pages 13–14).
+//! Xeryon Actuator ASCII feedback, manual v3.1 section 4.3 (pages 13–14).
 //! Fixed storage, no allocation, and no actuator commands.
 use crate::line::LineBuffer;
 
-// Conservative starting point. Verify actual EPOS cadence on the connected XD-C;
+// Conservative starting point. Verify actual EPOS cadence on the connected Xeryon Actuator;
 // POLI describes data updates, not a guaranteed per-tag acquisition rate.
 pub const EXPERIMENT_POLI_MS: u32 = crate::experiment_data::SAMPLE_MS;
 // INFO=4 also includes TIME but omits requested parameter readbacks needed for

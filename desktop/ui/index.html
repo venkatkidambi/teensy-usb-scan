@@ -3,26 +3,26 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teensy Panel</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
 <body>
 <main>
-  <section class="heading"><h1>Teensy Panel</h1></section>
-  <section class="panel connection-panel" aria-label="Connection and status">
-    <div class="panel-heading"><h2>Connection</h2><span id="connection" class="pill" role="status">Disconnected</span></div>
+  <header class="heading"><h1>Teensy Panel</h1><div class="header-actions"><button id="xeryon-stop" class="stop-button" disabled>Stop Xeryon</button><button id="plunger-stop" class="stop-button" disabled>Stop plunger</button><button id="experiment-abort" class="stop-button" disabled>Abort experiment</button></div></header>
+  <section id="connection-panel" class="panel connection-panel" aria-label="Connection and status">
+    <div class="panel-heading"><h2>Connection</h2></div>
     <div class="connection-bar" aria-label="Serial connection"><label for="port">USB serial port</label><select id="port"><option value="">Scanning ports…</option></select><button id="refresh" title="Refresh serial ports">Refresh</button><button id="connect" class="primary">Connect Teensy</button><button id="demo" class="text-button">Preview demo</button></div>
     <div id="notice" class="notice" role="status">Select the Teensy’s primary USB port. Close other applications using that port.</div>
     <div class="devices" aria-label="Hardware status">
-      <details class="device"><summary>Teensy 4.1 <span id="board-state" class="tag">Offline</span></summary><p id="firmware">USB1 · waiting for connection</p><small id="uptime">Bare-metal firmware</small></details>
-      <details class="device"><summary>Xeryon XD-C <span id="actuator-state" class="tag">Unknown</span></summary><p id="actuator-detail">USB2 host · 04d8:ef4a</p><small id="serial">Serial number —</small></details>
-      <details class="device"><summary>LPS force input <span id="pressure-state" class="tag">Offline</span></summary><p id="pressure-sensor">LPS22HHTR · I²C 0x5C · 200 Hz</p><small>Probe-calibrated force · mN</small></details>
+      <div class="device">Teensy 4.1<span id="board-state" class="tag device-status">Offline</span></div>
+      <div class="device">Xeryon Actuator<span id="actuator-state" class="tag device-status">Offline</span></div>
+      <div class="device">LPS Force Sensor<span id="pressure-state" class="tag device-status">Offline</span></div>
     </div>
-    <div class="controller-status"><div class="controller-heading"><h3>Controller status</h3><p id="stat-word">Waiting for STAT</p></div><div id="flags" class="flags"><p class="empty-copy">Active status flags appear with XD-C feedback.</p></div><div id="stat-age" class="status-age">No status received</div></div>
+    <div class="controller-status"><div class="controller-heading"><h3>Controller status</h3><p id="stat-word">Waiting for STAT</p></div><div id="flags" class="flags"><p class="empty-copy">Active status flags appear with Xeryon Actuator feedback.</p></div></div>
   </section>
   <nav class="mode-tabs" aria-label="Panel views">
-    <button id="tab-dashboard" aria-selected="true">Dashboard</button>
-    <button id="tab-quasi_static" aria-selected="false">Quasi-static</button>
-    <button id="tab-sinusoidal" aria-selected="false">Sinusoidal</button>
-    <button id="tab-data" aria-selected="false" aria-controls="experiment-data-panel">Experiment Data</button>
+    <button id="tab-dashboard" aria-current="page">Bench console</button>
+    <button id="tab-quasi_static" aria-current="false">Quasi-static</button>
+    <button id="tab-sinusoidal" aria-current="false">Sinusoidal</button>
+    <button id="tab-data" aria-current="false" aria-controls="experiment-data-panel">Experiment Data</button>
   </nav>
   <section id="experiment-panel" class="panel" hidden>
-    <div class="panel-heading"><div><h2 id="experiment-title">Quasi-static experiment</h2><p id="experiment-state" role="status">Configure a run. Timing and acquisition run on the Teensy.</p></div><button id="experiment-abort" class="stop-button" disabled>ABORT</button></div>
+    <div class="panel-heading"><div><h2 id="experiment-title">Quasi-static experiment</h2><p id="experiment-state" role="status">Configure a run. Timing and acquisition run on the Teensy.</p></div></div>
     <form id="experiment-form" class="experiment-form" novalidate>
       <div class="position-field"><label for="experiment-start" id="experiment-start-label">Start position (µm)</label><div class="input-action"><input id="experiment-start" type="number" step="0.001" value="0" required><button id="experiment-current" type="button" title="Use the current encoder position">Use current</button></div></div>
       <label><span id="experiment-increment-label">Signed step (µm)</span><input id="experiment-increment" type="number" step="0.001" value="1" required></label>
@@ -37,19 +37,21 @@
         <label class="zen-toggle"><input id="experiment-return" type="checkbox">Return to start after final cycle</label>
         <p class="empty-copy">Predelay runs once before positioning. Every cycle repeats all steps and returns to the start between cycles, then waits before the next cycle. No cycle wait follows the final cycle. Force is zeroed once when START is accepted.</p>
       </div>
-      <div id="experiment-sweep-fields" hidden>
-        <h3 class="sweep-heading"><label for="experiment-sweep-enabled"><input id="experiment-sweep-enabled" type="checkbox"><span>Frequency sweep</span></label></h3>
-        <div class="sweep-options">
-          <label>Frequencies (Hz, in run order)<input id="experiment-frequencies" type="text" value="0.1, 0.5, 1, 2, 5, 10" placeholder="0.1, 0.5, 1, 2, 5, 10" disabled></label>
-          <p class="empty-copy">Same center, amplitude and cycles at each frequency (up to 100 runs). Each run finishes at center − amplitude and downloads before the next starts. Keep the app connected; ABORT cancels the remaining sweep.</p>
+      <div class="experiment-options">
+        <div id="experiment-sweep-fields" hidden>
+          <h3 class="sweep-heading"><label for="experiment-sweep-enabled"><input id="experiment-sweep-enabled" type="checkbox"><span>Frequency sweep</span></label></h3>
+          <div class="sweep-options">
+            <label>Frequencies (Hz, in run order)<input id="experiment-frequencies" type="text" value="0.1, 0.5, 1, 2, 5, 10" placeholder="0.1, 0.5, 1, 2, 5, 10" disabled></label>
+            <p class="empty-copy">Same center, amplitude and cycles at each frequency (up to 100 runs). Each run finishes at center − amplitude and downloads before the next starts. Keep the app connected; ABORT cancels the remaining sweep.</p>
+          </div>
         </div>
-      </div>
-      <div id="experiment-zen-fields">
-        <label class="zen-toggle"><input id="experiment-zen-enabled" type="checkbox"><span>Link to Zeiss ZEN</span></label>
-        <div id="experiment-zen-options" hidden>
-          <label for="experiment-zen-folder">ZEN image save folder</label>
-          <div class="input-action"><input id="experiment-zen-folder" type="text" placeholder="Enter the folder where ZEN saves .czi images" aria-describedby="experiment-zen-help" disabled><button id="experiment-zen-browse" type="button" disabled>Browse…</button></div>
-          <p id="experiment-zen-help" class="empty-copy">Press “Wait for ZEN image” to arm. The next new .czi file in this folder starts the experiment (or the full frequency sweep) once. Existing files and subfolders are ignored. Checks every 100 ms; starts on file appearance, without waiting for saving to finish. Keep the app connected. ABORT cancels the wait.</p>
+        <div id="experiment-zen-fields">
+          <label class="zen-toggle"><input id="experiment-zen-enabled" type="checkbox"><span>Link to Zeiss ZEN</span></label>
+          <div id="experiment-zen-options" hidden>
+            <label for="experiment-zen-folder">ZEN image save folder</label>
+            <div class="input-action"><input id="experiment-zen-folder" type="text" placeholder="Enter the folder where ZEN saves .czi images" aria-describedby="experiment-zen-help" disabled><button id="experiment-zen-browse" type="button" disabled>Browse…</button></div>
+            <p id="experiment-zen-help" class="empty-copy">Press “Wait for ZEN image” to arm. The next new .czi file in this folder starts the experiment (or the full frequency sweep) once. Existing files and subfolders are ignored. Checks every 100 ms; starts on file appearance, without waiting for saving to finish. Keep the app connected. ABORT cancels the wait.</p>
+          </div>
         </div>
       </div>
       <div class="experiment-actions"><button id="experiment-start-button" type="submit" class="primary" aria-describedby="experiment-start-reason" disabled>Start experiment</button><p id="experiment-start-reason" class="empty-copy" role="status" hidden></p></div>
@@ -125,12 +127,12 @@
       <div class="experiment-data-toolbar"><label for="experiment-run">Recorded run</label><select id="experiment-run"></select></div>
       <p id="experiment-data-summary" class="pressure-detail"></p>
       <div class="main-grid experiment-plots">
-        <section id="experiment-position-card" class="panel"><div class="panel-heading"><div><h3>Actuator position</h3><p>Microns (µm) · time (s)</p></div><button id="experiment-position-png" class="plot-export" disabled>Save PNG</button></div><div class="plot-wrap"><canvas id="experiment-position-plot" role="img" aria-label="Experiment position versus time"></canvas></div><div class="panel-foot"><span class="legend">● Position at host receipt &nbsp; <span>━ Commanded trajectory</span></span></div></section>
-        <section id="experiment-pressure-card" class="panel"><div class="panel-heading"><div><h3>LPS force</h3><p>Force (mN) · time (s)</p></div><button id="experiment-pressure-png" class="plot-export" disabled>Save PNG</button></div><div class="plot-wrap"><canvas id="experiment-pressure-plot" role="img" aria-label="Experiment calibrated force in millinewtons versus time"></canvas></div><div class="panel-foot"><span class="legend">━ Calibrated force</span><span id="experiment-force-calibration">Probe-calibrated force</span></div></section>
+        <section id="experiment-position-card" class="panel"><div class="panel-heading"><div><h3 id="experiment-position-title">Actuator position</h3><p>Microns (µm) · time (s)</p></div><button id="experiment-position-png" aria-labelledby="experiment-position-png experiment-position-title" class="plot-export" disabled>Save PNG</button></div><div class="plot-wrap"><canvas id="experiment-position-plot" role="img" aria-label="Experiment position versus time"></canvas></div><div class="panel-foot"><span class="legend">● Position at host receipt &nbsp; <span>━ Commanded trajectory</span></span></div></section>
+        <section id="experiment-pressure-card" class="panel"><div class="panel-heading"><div><h3 id="experiment-pressure-title">LPS force</h3><p>Force (mN) · time (s)</p></div><button id="experiment-pressure-png" aria-labelledby="experiment-pressure-png experiment-pressure-title" class="plot-export" disabled>Save PNG</button></div><div class="plot-wrap"><canvas id="experiment-pressure-plot" role="img" aria-label="Experiment calibrated force in millinewtons versus time"></canvas></div><div class="panel-foot"><span class="legend">━ Calibrated force</span><span id="experiment-force-calibration">Probe-calibrated force</span></div></section>
       </div>
       <div id="experiment-sweep-results" class="experiment-plots" hidden>
         <section id="experiment-sweep-phase-card" class="panel">
-          <div class="panel-heading"><div><h3>Frequency sweep phase delay</h3><p>Position at host receipt → force signal</p></div><div class="tools"><div class="sweep-plot-controls"><label for="experiment-phase-unit">Units</label><select id="experiment-phase-unit"><option value="ms">Milliseconds (ms)</option><option value="degrees">Degrees (°)</option><option value="radians">Radians (rad)</option></select></div><button id="experiment-sweep-phase-png" class="plot-export" disabled>Save PNG</button></div></div>
+          <div class="panel-heading"><div><h3 id="experiment-sweep-phase-title">Frequency sweep phase delay</h3><p>Position at host receipt → force signal</p></div><div class="tools"><div class="sweep-plot-controls"><label for="experiment-phase-unit">Units</label><select id="experiment-phase-unit"><option value="ms">Milliseconds (ms)</option><option value="degrees">Degrees (°)</option><option value="radians">Radians (rad)</option></select></div><button id="experiment-sweep-phase-png" aria-labelledby="experiment-sweep-phase-png experiment-sweep-phase-title" class="plot-export" disabled>Save PNG</button></div></div>
           <div class="plot-wrap"><canvas id="experiment-sweep-phase-plot" role="img" aria-label="Position at host receipt to force phase delay versus frequency"></canvas></div>
           <div class="panel-foot"><span class="legend">● Recorded run · ring: selected run</span><span id="experiment-sweep-phase-summary"></span></div>
           <div class="panel-foot"><span>Positive = force lags position. Signed delay wraps to ±half a period (±180°).</span></div>
@@ -151,30 +153,32 @@
   </section>
   <div id="dashboard-panel">
   <section class="metrics" aria-label="Actuator readings">
-    <article class="metric"><div class="metric-label">Encoder position</div><div class="reading"><strong id="epos">—</strong><small>µm</small></div><div class="metric-foot"><span id="epos-age">Awaiting feedback</span><span>EPOS</span></div></article>
-    <article class="metric"><div class="metric-label">Target position</div><div class="reading"><strong id="dpos">—</strong><small>µm</small></div><div class="metric-foot"><span id="dpos-age">Awaiting feedback</span><span>DPOS</span></div></article>
+    <article class="metric"><div class="metric-label">Encoder position</div><div class="reading"><strong id="epos">—</strong><small>µm</small></div><div class="metric-foot"><span id="epos-age">Awaiting feedback</span></div></article>
+    <article class="metric"><div class="metric-label">Target position</div><div class="reading"><strong id="dpos">—</strong><small>µm</small></div><div class="metric-foot"><span id="dpos-age">Awaiting feedback</span></div></article>
   </section>
+  <div class="bench-layout">
+  <div class="main-grid live-traces">
+    <section class="panel"><div class="panel-heading"><div><h2>Position over time</h2><p>Microns (µm) · last 60 seconds</p></div><span id="stream-state" class="tag">NO DATA</span></div><div class="plot-wrap"><canvas id="plot" role="img" aria-label="Encoder and target position in microns over time"></canvas><div id="empty"><strong>No position data</strong><p>Position feedback will appear here.</p></div></div><div class="panel-foot"><span class="legend">━ Encoder &nbsp; <span>┄ Target</span></span><span id="samples">0 samples</span></div></section>
+    <section class="panel pressure-panel" aria-label="Calibrated LPS force readings">
+      <div class="panel-heading"><div><h2>LPS force</h2><p>Force (mN) · last 60 seconds</p></div><span id="pressure-age" class="tag">NO DATA</span></div>
+      <div class="pressure-readings"><span>Force <strong id="pressure-raw">—</strong> mN</span><span>Average <strong id="pressure-average">—</strong> mN</span><span>Samples <strong id="pressure-samples">0</strong></span></div>
+      <div class="plot-wrap"><canvas id="pressure-plot" role="img" aria-label="Instantaneous and averaged calibrated force in millinewtons over time"></canvas></div>
+      <div class="panel-foot"><span class="legend">━ 16-sample average &nbsp; <span>┄ Instantaneous</span></span><span id="pressure-calibration">Probe-calibrated force</span></div>
+      <p id="pressure-detail" class="pressure-detail">LPS22HHTR readings appear when the sensor responds.</p>
+      <div class="force-tare-controls"><button id="force-tare" disabled>Zero force (tare)</button><span id="force-tare-status" role="status">Not zeroed · automatically zeroed when an experiment starts</span></div>
+      <details><summary>Raw sensor counts</summary><p id="pressure-counts" class="pressure-detail">LPS counts: —</p></details>
+    </section>
+  </div>
+  <div class="bench-controls">
   <section class="panel movement-panel" aria-label="Xeryon actuator control">
     <div class="panel-heading"><div><h2>Xeryon movement</h2><p id="xeryon-motion-state">Connect Teensy to move the actuator.</p></div></div>
     <div class="plunger-controls">
       <label>Travel (µm)<input id="xeryon-distance" type="number" min="0.078" max="2617245.618" step="0.001" value="10"></label>
       <label>Speed (µm/s, optional)<input id="xeryon-speed" type="number" min="1" max="16777215" step="1" placeholder="Controller setting"></label>
-      <div class="motion-actions" role="group" aria-label="Xeryon movement"><button id="xeryon-up" disabled>Up (+)</button><button id="xeryon-down" disabled>Down (−)</button><button id="xeryon-stop" class="stop-button" disabled>Stop</button></div>
+      <div class="motion-actions" role="group" aria-label="Xeryon movement"><button id="xeryon-up" disabled>Up (+)</button><button id="xeryon-down" disabled>Down (−)</button></div>
     </div>
     <div class="panel-foot"><span>Up increases encoder position; Down decreases it.</span><span id="xeryon-target">Travel rounds to the nearest 0.078 µm.</span></div>
   </section>
-  <div class="main-grid">
-    <section class="panel"><div class="panel-heading"><div><h2>Position over time</h2><p>Microns (µm) · last 60 seconds</p></div><span id="stream-state" class="tag">NO DATA</span></div><div class="plot-wrap"><canvas id="plot" role="img" aria-label="Encoder and target position in microns over time"></canvas><div id="empty"><strong>No position data</strong><p>Position feedback will appear here.</p></div></div><div class="panel-foot"><span class="legend">━ Encoder &nbsp; <span>┄ Target</span></span><span id="samples">0 samples</span></div></section>
-    <section class="panel pressure-panel" aria-label="Calibrated LPS force readings">
-      <div class="panel-heading"><div><h2>LPS force</h2><p>Force (mN) · last 60 seconds</p></div><span id="pressure-age" class="tag">NO DATA</span></div>
-      <p id="pressure-detail" class="pressure-detail">LPS22HHTR readings appear when the sensor responds.</p>
-      <div class="force-tare-controls"><button id="force-tare" disabled>Zero force (tare)</button><span id="force-tare-status" role="status">Not zeroed · automatically zeroed when an experiment starts</span></div>
-      <div class="pressure-readings"><span>Force <strong id="pressure-raw">—</strong> mN</span><span>Average <strong id="pressure-average">—</strong> mN</span><span>Samples <strong id="pressure-samples">0</strong></span></div>
-      <div class="plot-wrap"><canvas id="pressure-plot" role="img" aria-label="Instantaneous and averaged calibrated force in millinewtons over time"></canvas></div>
-      <div class="panel-foot"><span class="legend">━ 16-sample average &nbsp; <span>┄ Instantaneous</span></span><span id="pressure-calibration">Probe-calibrated force</span></div>
-      <details><summary>Raw sensor counts</summary><p id="pressure-counts" class="pressure-detail">LPS counts: —</p></details>
-    </section>
-  </div>
   <section class="panel plunger-panel" aria-label="Plunger motor">
     <div class="panel-heading"><div><h2>Plunger motor</h2><p id="plunger-state">Waiting for connection</p></div><div><strong id="plunger-position">—</strong> µm</div></div>
     <div class="plunger-layout">
@@ -194,7 +198,7 @@
     <div class="plunger-controls">
       <label>Travel (µm)<input id="plunger-distance" type="number" min="1" max="128684302" step="1" value="10"></label>
       <label>PWM drive (1–255)<input id="plunger-speed" type="number" min="1" max="255" step="1" value="64"></label>
-      <div class="motion-actions" role="group" aria-label="Plunger movement"><button id="plunger-up" disabled>Up</button><button id="plunger-down" disabled>Down</button><button id="plunger-stop" class="stop-button" disabled>Stop</button></div><button id="plunger-zero" class="text-button" disabled>Zero position</button>
+      <div class="motion-actions" role="group" aria-label="Plunger movement"><button id="plunger-up" disabled>Up</button><button id="plunger-down" disabled>Down</button></div><button id="plunger-zero" class="text-button" disabled>Zero position</button>
     </div>
     <details class="plunger-limits"><summary>Position limits</summary>
     <form id="plunger-limits-form" class="plunger-controls">
@@ -209,6 +213,8 @@
     </div>
     <div class="panel-foot"><span id="plunger-pot">Potentiometer —</span><span>16,688 counts/mm</span></div>
   </section>
+  </div>
+  </div>
   <details class="panel diagnostics"><summary>Connection diagnostics</summary><div class="tools diagnostic-actions"><button id="ping" disabled>Ping</button><button id="snapshot" disabled>Read snapshot</button><button id="stream" disabled>Pause stream</button></div><div class="counters"><span>Round trip <b id="rtt">—</b></span><span>Records <b id="records">0</b></span><span>Malformed <b id="malformed">0</b></span><span>Skipped snapshots <b id="skipped">0</b></span><span>Desktop coalesced <b id="coalesced">0</b></span></div><details><summary>Activity log <span>Last 100 events</span></summary><pre id="log">Waiting for connection.</pre></details></details>
   </div>
   <details class="panel maintenance-panel">

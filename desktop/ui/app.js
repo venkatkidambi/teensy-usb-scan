@@ -1,3 +1,4 @@
+import {secondaryTrace} from './plot-style.js';
 import {setupExperiments,experimentControls,experimentMessage} from './experiment.js';
 import {NativeSession,statusFlags,elapsed,pressureState,xeryonMoveCommand,xeryonMoving} from './protocol.mjs';
 import {forceMillinewtons,forceExtrapolated} from './force.js';
@@ -20,9 +21,10 @@ function controls(){
   $('force-tare').disabled=!connected||!hello?.force_tare||!!session?.pending||!!session?.experimentOwned||experimentUnresolved||!snapshot?.pressure?.valid||elapsed(snapshot.ms,snapshot.pressure.ms)+performance.now()-received>=250;
   $('xeryon-speed').disabled=!connected||!hello?.xeryon_speed||!!session?.experimentOwned;
   for(const id of ['xeryon-distance','plunger-distance','plunger-speed'])$(id).disabled=!!session?.experimentOwned;
-  text('connect',busy?'Please wait…':connected||demo?'Disconnect':'Connect Teensy');
+  $('connection-panel').classList.toggle('session-active', connected || demo);
+  text('connect',busy?'Please wait…':demo?'Exit demo':connected?'Disconnect':'Connect Teensy');
   $('connect').disabled=maintenanceBusy||busy||(!connected&&!demo&&!$('port').value);
-  $('port').disabled=$('refresh').disabled=maintenanceBusy||busy||connected||!!session;
+  $('port').disabled=$('refresh').disabled=maintenanceBusy||busy||connected||demo||!!session;
   $('demo').disabled=maintenanceBusy||busy||connected||demo||!!session;
   for(const id of ['ping','snapshot','stream'])$(id).disabled=!connected||!!session?.pending;
   for(const id of ['plunger-up','plunger-down','plunger-zero'])$(id).disabled=!connected||!hello?.motion||!!session?.pending||!snapshot?.plunger||snapshot.plunger.running||performance.now()-received>=3000;
@@ -55,7 +57,7 @@ function xeryonBlocked(){
 }
 function reset(){limitsInitialized=false;pressureHistory=[];lastPressure=null;snapshot=null;hello=null;history=[];epoch=null;lastSample=null;lastPong=0;lastPing=0;streaming=true;text('rtt','—');render();draw();}
 async function refresh(){
-  if(!invoke){notice('Launch Teensy Panel using desktop/start.cmd or desktop/start.sh.',true);return;}
+  if(!invoke){$('port').replaceChildren(new Option('Desktop app required', ''));notice('Launch Teensy Panel using desktop/start.cmd or desktop/start.sh.',true);return;}
   const previous=$('port').value;$('refresh').disabled=true;
   try{
     const ports=await invoke('serial_ports');$('port').replaceChildren();
@@ -125,7 +127,7 @@ async function disconnect(reason='Disconnected'){
 }
 $('connect').addEventListener('click',async()=>{
   if(maintenanceBusy)return;
-  if(connected||demo||session){await disconnect();return;}
+  if(connected||demo||session){await disconnect(demo ? 'Demo ended.' : 'Disconnected');return;}
   busy=true;reset();controls();
   try{
     const current=new NativeSession(invoke,m=>{if(session===current)accept(m);},e=>{if(session===current)void disconnect(`Connection lost: ${e.message??e}`);},e=>activity(`Ignored serial input: ${e.message??e}`));
@@ -170,20 +172,22 @@ $('plunger-zero').addEventListener('click',()=>void request('PLUNGER_ZERO').catc
 $('plunger-stop').addEventListener('click',()=>void request('PLUNGER_STOP').catch(()=>disconnect('Stop could not be acknowledged; serial connection closed.')));
 function age(s){return snapshot&&s?elapsed(snapshot.ms,s.ms)+performance.now()-received:Infinity;}
 function ageText(s){const ms=age(s);return Number.isFinite(ms)?`${ms>=3000?'Stale · ':'Updated '}${(ms/1000).toFixed(1)}s ago`:'Awaiting feedback';}
+function setDeviceStatus(id, ready, label) {
+  text(id, label);
+  $(id).classList.toggle('ready', ready);
+}
 function render(){
   const v=snapshot?.values??{},active=connected||demo,stalled=connected&&!session?.experimentOwned&&lastPong>0&&performance.now()-lastPong>6000;
   const dashboardVisible=!$('dashboard-panel').hidden;
-  text('connection',session?.experimentOwned?'Autonomous experiment':demo?'Demo · simulated':stalled?'Link unresponsive':connected?'Connected':'Disconnected');
-  $('connection').className=`pill ${demo||stalled?'warn':connected?'live':''}`;
   controls();
   if(stalled)notice('The Teensy is not answering connection checks. Displayed values may be stale; reconnect to retry.',true);
   if(dashboardVisible)for(const[id,tag]of[['epos','EPOS'],['dpos','DPOS']]){text(id,v[tag]?position(v[tag].value):'—');text(`${id}-age`,ageText(v[tag]));$(id).closest('.metric').classList.toggle('stale',!!v[tag]&&age(v[tag])>=3000);}
   const stat=v.STAT,key=stat?String(stat.value):'none';
   text('stat-word',stat?`STAT ${stat.value} / 0x${stat.value.toString(16).padStart(6,'0')}`:'Waiting for STAT');
-  text('stat-age',stat?`${ageText(stat)} · listed flags are active`:'No status received');$('flags').classList.toggle('stale-flags',!!stat&&age(stat)>=3000);
+  $('flags').classList.toggle('stale-flags',!!stat&&age(stat)>=3000);
   if($('flags').dataset.word!==key){
     $('flags').dataset.word=key;$('flags').replaceChildren();const flags=stat?statusFlags(stat.value):[];
-    if(!flags.length){const p=document.createElement('p');p.className='empty-copy';p.textContent=stat?'No status bits set. This is not a general health verdict.':'Active status flags appear with XD-C feedback.';$('flags').append(p);}
+    if(!flags.length){const p=document.createElement('p');p.className='empty-copy';p.textContent=stat?'No status bits set. This is not a general health verdict.':'Active status flags appear with Xeryon Actuator feedback.';$('flags').append(p);}
     for(const flag of flags){const span=document.createElement('span');span.className=`flag ${flag.kind}`;span.textContent=flag.name;span.title=`STAT bit ${flag.bit}`;$('flags').append(span);}
   }
   const pressure=snapshot?.pressure,pressureAge=pressure?elapsed(snapshot.ms,pressure.ms)+performance.now()-received:Infinity;
@@ -197,8 +201,6 @@ function render(){
   text('force-tare-status',Number.isFinite(snapshot?.force_tare_raw)?`Zeroed · baseline ${number.format(snapshot.force_tare_raw)} counts`:'Not zeroed · automatically zeroed when an experiment starts');
   text('pressure-samples',number.format(pressure?.samples??0));
   }
-  text('pressure-state',demo?'Simulated':!connected?'Offline':!hello?.pressure?'Unavailable':!pressureValid?pressureState(pressure):!pressureFresh?'Stale':'Receiving');
-  text('pressure-sensor','LPS22HHTR · I²C 0x5C · 200 Hz');
   if(dashboardVisible){
   text('pressure-age',pressureValid?`${pressureFresh?'Updated':'Stale'} · ${(pressureAge/1000).toFixed(1)}s ago`:'NO DATA');
   text('pressure-detail',!active?'LPS22HHTR readings appear when the sensor responds.':!pressure?'Waiting for pressure telemetry.':`${pressureState(pressure)} · errors ${pressure.errors} · WHO_AM_I ${pressure.who===null?'unavailable':`0x${pressure.who.toString(16).padStart(2,'0')}`} · temperature ${pressureValid?`${(pressure.temperature/100).toFixed(2)} °C`:'—'}`);
@@ -207,7 +209,7 @@ function render(){
   text('xeryon-target',xm?.target!=null?`Requested target ${position(xm.target)} µm`:'Travel rounds to the nearest 0.078 µm.');
   const plunger=snapshot?.plunger;
   text('plunger-position',plunger?positionNumber.format(plunger.counts*1000/plunger.counts_per_mm):'—');
-  text('plunger-state',!connected?'Waiting for connection':!hello?.motion?'Firmware does not support plunger control':!plunger?'Waiting for feedback':performance.now()-received>=3000?'Stale feedback':plunger.running?`Drive ${plunger.up?'up':'down'} enabled · PWM ${plunger.speed}`:'Stopped');
+  text('plunger-state',demo?'Exit demo and connect the Teensy to move the plunger.':!connected?'Waiting for connection':!hello?.motion?'Firmware does not support plunger control':!plunger?'Waiting for feedback':performance.now()-received>=3000?'Stale feedback':plunger.running?`Drive ${plunger.up?'up':'down'} enabled · PWM ${plunger.speed}`:'Stopped');
   const limits=plunger?.limits;
   text('plunger-limits-state',!connected?'Connect to read active position limits.':!hello?.plunger_limits?'Upload current firmware to enable position limits.':limits?`Active limits: ${limits.min}%–${limits.max}% · changes apply while stopped.`:'Waiting for active position limits.');
   const gauge=$('plunger-gauge'),potPercent=plunger?.pot==null?null:100*plunger.pot/4095;
@@ -231,13 +233,15 @@ function render(){
   gauge.setAttribute('aria-label',`Potentiometer ${potPercent==null?'unavailable':`${potPercent.toFixed(1)} percent`}. ${gaugeStatus}.${limits?` Active limits ${limits.min} to ${limits.max} percent.`:''}`);
   text('plunger-pot',plunger?.pot!=null?`Potentiometer ${plunger.pot} / 4095 (${(100*plunger.pot/4095).toFixed(1)}%)`:'Potentiometer —');
   }
-  text('board-state',demo?'Demo':connected?stalled?'Stalled':'Online':'Offline');
-  text('firmware',hello?`Firmware ${hello.firmware} · protocol ${hello.protocol}`:'USB1 · waiting for connection');
-  text('uptime',snapshot?`Uptime ${(snapshot.ms/1000).toFixed(1)}s · 10 Hz snapshots`:'Bare-metal firmware');
-  const xd=snapshot?.vid===0x04d8&&snapshot?.pid===0xef4a,fresh=Object.values(v).some(s=>age(s)<3000);
-  text('actuator-state',!active||!snapshot?'Unknown':!snapshot.vid?'Detached':!xd?'Other device':['Closed','Opening',fresh?'Receiving':'No feedback','Setup failed','Timed out'][snapshot.cdc]);
-  text('actuator-detail',snapshot?.vid?`USB2 · ${snapshot.vid.toString(16).padStart(4,'0')}:${snapshot.pid.toString(16).padStart(4,'0')} · ${snapshot.mounted?'configured':'enumerating'}`:'USB2 host · 04d8:ef4a');
-  text('serial',`Serial number ${v.SRNO?.value??'—'}`);
+  const boardReady = active && !stalled;
+  const controllerOpen = snapshot?.mounted && snapshot.vid === 0x04d8 && snapshot.pid === 0xef4a && snapshot.cdc === 2;
+  const controllerFault = stat && statusFlags(stat.value).some(flag => flag.kind === 'fault');
+  const actuatorReady = Boolean(boardReady && controllerOpen && age(v.EPOS) < 3000 && !controllerFault);
+  const sensorReady = Boolean(boardReady && hello?.pressure && pressureFresh);
+  const receiving = demo ? 'Simulated' : 'Receiving';
+  setDeviceStatus('board-state', boardReady, demo ? 'Demo' : stalled ? 'Stalled' : connected ? 'Online' : 'Offline');
+  setDeviceStatus('actuator-state', actuatorReady, !active ? 'Offline' : actuatorReady ? receiving : controllerFault ? 'Controller fault' : 'No feedback');
+  setDeviceStatus('pressure-state', sensorReady, !active ? 'Offline' : sensorReady ? receiving : !hello?.pressure ? 'Unavailable' : pressureValid ? 'Stale' : pressureState(pressure));
   if(dashboardVisible){
   for(const id of ['records','malformed','skipped'])text(id,number.format(snapshot?.[id]??0));
   text('coalesced',session?.coalesced??0);text('samples',`${history.length} samples`);
@@ -255,7 +259,7 @@ function drawSeries(canvasId,points,series,format){
   const left=57,right=r.width-14,top=12,bottom=r.height-29,now=performance.now();
   let lo=Infinity,hi=-Infinity;for(const p of points)for(const[key]of series){const value=p[key];if(value!==null){lo=Math.min(lo,value);hi=Math.max(hi,value);}}
   if(!Number.isFinite(lo)){lo=-100;hi=100;}const pad=Math.max((hi-lo)*.15,1);lo-=pad;hi+=pad;
-  ctx.font='9px system-ui';ctx.fillStyle='#929f88';ctx.textAlign='right';
+  ctx.font='11px "Helvetica Neue", Helvetica, Arial, sans-serif';ctx.fillStyle='#646b65';ctx.textAlign='right';
   for(let i=0;i<5;i++){const y=top+(bottom-top)*i/4;ctx.strokeStyle='#edf1e7';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText(format(hi-(hi-lo)*i/4),left-8,y+3);}
   ctx.textAlign='center';for(let i=0;i<=4;i++)ctx.fillText(i===4?'now':`−${60-i*15}s`,left+(right-left)*i/4,r.height-8);
   const x=t=>left+(1-(now-t)/60000)*(right-left),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
@@ -265,8 +269,8 @@ function drawSeries(canvasId,points,series,format){
 function draw(){
   if($('dashboard-panel').hidden)return;
   const now=performance.now();
-  drawSeries('plot',history.filter(p=>now-p.time<=60000),[['d','#b3bda5',[5,4]],['e','#4a8962',[]]],position);
-  drawSeries('pressure-plot',pressureHistory.filter(p=>now-p.time<=60000).map(p=>({...p,raw:forceMillinewtons(p.raw,snapshot?.force_tare_raw),average:forceMillinewtons(p.average,snapshot?.force_tare_raw)})),[['raw','#b3bda5',[5,4]],['average','#4a8962',[]]],forceNumber.format);
+  drawSeries('plot',history.filter(p=>now-p.time<=60000),[['d',secondaryTrace,[5,4]],['e','#4a8962',[]]],position);
+  drawSeries('pressure-plot',pressureHistory.filter(p=>now-p.time<=60000).map(p=>({...p,raw:forceMillinewtons(p.raw,snapshot?.force_tare_raw),average:forceMillinewtons(p.average,snapshot?.force_tare_raw)})),[['raw',secondaryTrace,[5,4]],['average','#4a8962',[]]],forceNumber.format);
 }
 const plotResize=new ResizeObserver(draw);
 for(const id of ['plot','pressure-plot'])plotResize.observe($(id).parentElement);
@@ -286,6 +290,6 @@ setInterval(()=>{
 },500);
 $('xeryon-speed').value='';
 $('force-tare').onclick=()=>{if(!$('force-tare').disabled)void request('TARE').catch(e=>notice(`Could not zero force: ${e.message??e}`,true));};
-setupExperiments({state:()=>({session,connected,hello,snapshot,experimentUnresolved}),positionAge:()=>age(snapshot?.values.EPOS),invoke,controls,activity,viewChanged:()=>{render();draw();}});
+setupExperiments({state:()=>({session,connected,demo,hello,snapshot,experimentUnresolved}),positionAge:()=>age(snapshot?.values.EPOS),invoke,controls,activity,viewChanged:()=>{render();draw();}});
 maintenance=setupMaintenance({invoke,makeChannel:()=>new window.__TAURI__.core.Channel(),state:()=>({session,connected,busy,demo,experimentUnresolved}),disconnect,refresh,setBusy:value=>{maintenanceBusy=value;controls();}});
 render();controls();void refresh();

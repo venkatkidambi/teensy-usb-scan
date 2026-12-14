@@ -1,3 +1,4 @@
+import {secondaryTrace} from './plot-style.js';
 import {quasiStaticPlan,zenAcquisitions,calculateExperiment,drawPlan} from './planner.js';
 import {phaseDelays,parseFrequencies} from './phase.js';
 import {plotPng} from './plot-export.js';
@@ -14,12 +15,13 @@ const plotNames=['position','pressure','sweep-phase'];
 const modes=['dashboard','quasi_static','sinusoidal','data'];
 const fields=['start','increment','timing','repeats','speed'];
 const configurations={quasi_static:['0','1','1','3','10'],sinusoidal:['0','1','1','3','10']};
-function startBlocked({session,connected,hello,experimentUnresolved},ignoreZen=false) {
+function startBlocked({session,connected,demo,hello,experimentUnresolved},ignoreZen=false) {
   if(historyLoading)return 'Loading recorded experiments…';
   if(zenWait&&!ignoreZen)return 'Waiting for a new ZEN .czi image. Press ABORT to cancel.';
   if(starting)return 'Sending START to the Teensy…';
   if(sweep)return 'Frequency sweep in progress. Press ABORT to stop it.';
   if(saving)return 'Wait for export to finish.';
+  if(demo)return 'Exit demo and connect the Teensy to start an experiment.';
   if(!connected||!session)return 'Connect the Teensy to start an experiment.';
   if(session.experimentOwned)return 'An experiment owns the hardware. Wait for its results or press ABORT.';
   if(experimentUnresolved)return 'Reconnect to recover the previous experiment before starting another.';
@@ -159,7 +161,7 @@ function tab(next) {
   if(configurations[mode])configurations[mode]=fields.map(k=>$(`experiment-${k}`).value);
   view=next;
   if(next!=='data')mode=next;
-  for(const name of modes)$(`tab-${name}`).setAttribute('aria-selected',String(view===name));
+  for(const name of modes)$(`tab-${name}`).setAttribute('aria-current',view===name?'page':'false');
   $('dashboard-panel').hidden=view!=='dashboard';
   $('experiment-panel').hidden=!configurations[view];
   $('experiment-data-panel').hidden=view!=='data';
@@ -301,12 +303,12 @@ function drawPlot(id,field,scale) {
   const pad=Math.max((hi-lo)*.1,scale);lo-=pad;hi+=pad;const end=Math.max(dataset.metadata.elapsed_ms,1);
   const start=field===1?points.reduce((min,p)=>Math.min(min,p[0]),0):0;
   const x=ms=>l+(ms-start)/(end-start)*(r-l),y=value=>b-(value-lo)/(hi-lo)*(b-t);
-  ctx.font='10px system-ui';ctx.fillStyle='#646b65';
+  ctx.font='11px "Helvetica Neue", Helvetica, Arial, sans-serif';ctx.fillStyle='#646b65';
   for(let i=0;i<=4;i++){
     const y=t+(b-t)*i/4;ctx.strokeStyle='#e0e3e0';ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(r,y);ctx.stroke();ctx.textAlign='right';ctx.fillText((hi-(hi-lo)*i/4).toFixed(3),l-6,y+3);
     ctx.textAlign='center';ctx.fillText(((start+(end-start)*i/4)/1000).toFixed(2),l+(r-l)*i/4,rect.height-8);
   }
-  ctx.strokeStyle='#919b96';ctx.lineWidth=1;ctx.beginPath();
+  ctx.strokeStyle=secondaryTrace;ctx.lineWidth=1.5;ctx.beginPath();
   command.forEach(([ms,value],i)=>{if(i)ctx.lineTo(x(ms),y(value));else ctx.moveTo(x(ms),y(value));});ctx.stroke();
   if(field===2){
     ctx.strokeStyle='#32684d';ctx.lineWidth=1.5;ctx.beginPath();
@@ -337,7 +339,7 @@ function drawSweepPhase() {
   if(unit==='ms'){const pad=Math.max((ymax-ymin)*.1,1);ymin-=pad;ymax+=pad;}
   const l=75,r=rect.width-20,t=20,b=rect.height-48;
   const x=value=>l+(value-xmin)/(xmax-xmin)*(r-l),y=value=>b-(value-ymin)/(ymax-ymin)*(b-t);
-  ctx.font='10px system-ui';ctx.fillStyle='#646b65';ctx.lineWidth=1;
+  ctx.font='11px "Helvetica Neue", Helvetica, Arial, sans-serif';ctx.fillStyle='#646b65';ctx.lineWidth=1;
   for(let i=0;i<=4;i++){
     const value=ymin+(ymax-ymin)*i/4,py=y(value);
     ctx.strokeStyle='#e0e3e0';ctx.beginPath();ctx.moveTo(l,py);ctx.lineTo(r,py);ctx.stroke();
@@ -346,7 +348,7 @@ function drawSweepPhase() {
     const frequency=xmin+(xmax-xmin)*i/4;
     ctx.textAlign='center';ctx.fillText(String(Number(frequency.toFixed(3))),x(frequency),b+16);
   }
-  ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('Frequency (Hz)',(l+r)/2,rect.height-7);
+  ctx.font='12px "Helvetica Neue", Helvetica, Arial, sans-serif';ctx.textAlign='center';ctx.fillText('Frequency (Hz)',(l+r)/2,rect.height-7);
   ctx.save();ctx.translate(16,(t+b)/2);ctx.rotate(-Math.PI/2);
   ctx.fillText(`Phase delay (${unit==='degrees'?'°':unit==='radians'?'rad':'ms'})`,0,0);ctx.restore();
   ctx.strokeStyle='#919b96';ctx.beginPath();ctx.moveTo(l,y(0));ctx.lineTo(r,y(0));ctx.stroke();
